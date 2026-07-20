@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex,nofollow">
+    <title>AI必胜</title>
+    <script>(function(){if(!localStorage.getItem('danpiao_auth_token')){window.location.href='/login';}})();</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <nav class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fa fa-cogs text-2xl"></i>
+                <h1 class="text-xl font-bold">AI必胜</h1>
+                <span class="text-sm text-white/80">管理员后台</span>
+            </div>
+            <div class="flex items-center space-x-2">
+                <a href="/" class="text-white hover:text-gray-200 px-3 py-1 rounded hover:bg-white/10 transition-colors">
+                    <i class="fa fa-home mr-1"></i>返回首页
+                </a>
+                <div id="logout-container"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8 max-w-6xl">
+        <div class="mb-6 p-4 rounded-lg border" style="background-color: #fff8e6; border-color: #fed7aa;">
+            <h4 class="font-bold mb-2" style="color: #d93025;">
+                <i class="fa fa-exclamation-triangle mr-2"></i>【重要风险提示与免责声明】
+            </h4>
+            <ul class="text-sm text-gray-700 space-y-1 leading-relaxed">
+                <li><strong>⚠️ 仅供个人学术研究，不构成任何投资建议，本平台无证券投资咨询资质。</strong></li>
+            </ul>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-gray-800">
+                    <i class="fa fa-users text-indigo-600 mr-2"></i>用户管理
+                </h2>
+                <button 
+                    id="show-create-modal"
+                    class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-medium py-2 px-4 rounded-lg transition-all flex items-center shadow-md hover:shadow-lg"
+                >
+                    <i class="fa fa-plus mr-2"></i>新增用户
+                </button>
+            </div>
+
+            <div class="p-6">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">用户名</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">角色</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">创建时间</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">备注</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody" class="bg-white divide-y divide-gray-200">
+                            <tr>
+                                <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                                    <i class="fa fa-circle-o-notch fa-spin mr-2"></i>加载中...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="text-center py-6 text-gray-500 text-sm">
+        <p>内部私有系统｜仅授权账号可访问｜<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-gray-700">冀ICP备2026024014号-1</a>｜<a href="https://beian.mps.gov.cn/#/query/webSearch?code=13011002000692" rel="noreferrer" target="_blank" class="text-gray-500 hover:text-gray-700"><img src="/static/images/beian.png" alt="备案图标" class="inline-block w-4 h-4 mr-1 align-middle">冀公网安备13011002000692号</a>｜免责声明</p>
+    </div>
+
+    <div id="create-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800">
+                    <i class="fa fa-user-plus text-indigo-600 mr-2"></i>新增用户
+                </h3>
+                <button id="close-create-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="create-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">用户名 <span class="text-red-500">*</span></label>
+                    <input 
+                        type="text" 
+                        id="new-username" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="请输入用户名"
+                        required
+                    >
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">密码 <span class="text-red-500">*</span></label>
+                    <input 
+                        type="password" 
+                        id="new-password" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="至少6位"
+                        required
+                    >
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">角色</label>
+                    <select 
+                        id="new-role" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                        <option value="user">普通用户</option>
+                        <option value="admin">管理员</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                    <input 
+                        type="text" 
+                        id="new-remark" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="可选"
+                    >
+                </div>
+                <div class="flex space-x-3 pt-4">
+                    <button 
+                        type="submit" 
+                        class="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-medium py-2 px-4 rounded-lg transition-all"
+                    >
+                        <i class="fa fa-check mr-1"></i>确认创建
+                    </button>
+                    <button 
+                        type="button"
+                        id="cancel-create"
+                        class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition-all"
+                    >
+                        取消
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="password-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4">
+            <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-gray-800">
+                    <i class="fa fa-key text-indigo-600 mr-2"></i>重置密码
+                </h3>
+                <button id="close-password-modal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="password-form" class="p-6 space-y-4">
+                <p class="text-sm text-gray-600">为用户 <span id="reset-username" class="font-bold"></span> 设置新密码</p>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">新密码 <span class="text-red-500">*</span></label>
+                    <input 
+                        type="password" 
+                        id="reset-password" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="至少6位"
+                        required
+                    >
+                </div>
+                <div class="flex space-x-3 pt-4">
+                    <button 
+                        type="submit" 
+                        class="flex-1 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-medium py-2 px-4 rounded-lg transition-all"
+                    >
+                        <i class="fa fa-check mr-1"></i>确认重置
+                    </button>
+                    <button 
+                        type="button"
+                        id="cancel-password"
+                        class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition-all"
+                    >
+                        取消
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/js/auth.js"></script>
+    <script>
+        let currentResetUserId = null;
+        let users = [];
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            const authResult = await Auth.handleAuthCheck('admin');
+            if (!authResult) return;
+
+            Auth.createLogoutButton('logout-container');
+            
+            await loadUsers();
+            initModals();
+        });
+
+        async function loadUsers() {
+            try {
+                const response = await Auth.apiFetch('/admin/users');
+                const result = await response.json();
+                
+                if (result.success) {
+                    users = result.data;
+                    renderUsers(users);
+                } else {
+                    showError('加载用户列表失败');
+                }
+            } catch (error) {
+                console.error('加载用户列表失败:', error);
+                showError('加载用户列表失败');
+            }
+        }
+
+        function renderUsers(userList) {
+            const tbody = document.getElementById('users-tbody');
+            
+            if (userList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                            <i class="fa fa-info-circle mr-2"></i>暂无用户数据
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = userList.map(user => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">${user.id}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${user.username}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        ${user.role === 'admin' 
+                            ? '<span class="px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">管理员</span>'
+                            : '<span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">普通用户</span>'
+                        }
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        ${user.status === 'active'
+                            ? '<span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">正常</span>'
+                            : '<span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">禁用</span>'
+                        }
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${formatDate(user.created_at)}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${user.remark || '-'}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm">
+                        <div class="flex space-x-2">
+                            <button 
+                                onclick="toggleStatus(${user.id})"
+                                class="px-2 py-1 text-xs rounded ${user.status === 'active' ? 'bg-orange-100 text-orange-700 hover:bg-orange-200' : 'bg-green-100 text-green-700 hover:bg-green-200'} transition-colors"
+                                title="${user.status === 'active' ? '禁用' : '启用'}"
+                            >
+                                <i class="fa ${user.status === 'active' ? 'fa-ban' : 'fa-check-circle'} mr-1"></i>
+                                ${user.status === 'active' ? '禁用' : '启用'}
+                            </button>
+                            <button 
+                                onclick="showResetPassword(${user.id}, '${user.username}')"
+                                class="px-2 py-1 text-xs rounded bg-blue-100 text-blue-700 hover:bg-blue-200 transition-colors"
+                                title="重置密码"
+                            >
+                                <i class="fa fa-key mr-1"></i>重置密码
+                            </button>
+                            <button 
+                                onclick="deleteUser(${user.id}, '${user.username}')"
+                                class="px-2 py-1 text-xs rounded bg-red-100 text-red-700 hover:bg-red-200 transition-colors"
+                                title="删除"
+                            >
+                                <i class="fa fa-trash mr-1"></i>删除
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function showError(message) {
+            alert('错误: ' + message);
+        }
+
+        async function toggleStatus(userId) {
+            if (!confirm('确认切换该用户状态吗？')) return;
+
+            try {
+                const response = await Auth.apiFetch(`/admin/users/${userId}/status`, {
+                    method: 'PUT'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    await loadUsers();
+                } else {
+                    showError(result.message || '操作失败');
+                }
+            } catch (error) {
+                console.error('切换状态失败:', error);
+                showError('操作失败');
+            }
+        }
+
+        async function deleteUser(userId, username) {
+            if (!confirm(`确认删除用户 "${username}" 吗？此操作不可恢复。`)) return;
+
+            try {
+                const response = await Auth.apiFetch(`/admin/users/${userId}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    await loadUsers();
+                } else {
+                    showError(result.message || '删除失败');
+                }
+            } catch (error) {
+                console.error('删除用户失败:', error);
+                showError('删除失败');
+            }
+        }
+
+        function showResetPassword(userId, username) {
+            currentResetUserId = userId;
+            document.getElementById('reset-username').textContent = username;
+            document.getElementById('reset-password').value = '';
+            document.getElementById('password-modal').classList.remove('hidden');
+            document.getElementById('password-modal').classList.add('flex');
+        }
+
+        function initModals() {
+            document.getElementById('show-create-modal').addEventListener('click', function() {
+                document.getElementById('create-modal').classList.remove('hidden');
+                document.getElementById('create-modal').classList.add('flex');
+            });
+
+            document.getElementById('close-create-modal').addEventListener('click', closeCreateModal);
+            document.getElementById('cancel-create').addEventListener('click', closeCreateModal);
+
+            document.getElementById('close-password-modal').addEventListener('click', closePasswordModal);
+            document.getElementById('cancel-password').addEventListener('click', closePasswordModal);
+
+            document.getElementById('create-form').addEventListener('submit', handleCreateUser);
+            document.getElementById('password-form').addEventListener('submit', handleResetPassword);
+        }
+
+        function closeCreateModal() {
+            document.getElementById('create-modal').classList.add('hidden');
+            document.getElementById('create-modal').classList.remove('flex');
+            document.getElementById('create-form').reset();
+        }
+
+        function closePasswordModal() {
+            document.getElementById('password-modal').classList.add('hidden');
+            document.getElementById('password-modal').classList.remove('flex');
+            currentResetUserId = null;
+        }
+
+        async function handleCreateUser(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('new-username').value.trim();
+            const password = document.getElementById('new-password').value;
+            const role = document.getElementById('new-role').value;
+            const remark = document.getElementById('new-remark').value.trim() || null;
+
+            if (password.length < 6) {
+                showError('密码至少6位');
+                return;
+            }
+
+            try {
+                const response = await Auth.apiFetch('/admin/users', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password, role, remark })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    closeCreateModal();
+                    await loadUsers();
+                } else {
+                    showError(result.message || '创建失败');
+                }
+            } catch (error) {
+                console.error('创建用户失败:', error);
+                showError('创建失败');
+            }
+        }
+
+        async function handleResetPassword(e) {
+            e.preventDefault();
+
+            const password = document.getElementById('reset-password').value;
+
+            if (password.length < 6) {
+                showError('密码至少6位');
+                return;
+            }
+
+            if (!currentResetUserId) return;
+
+            try {
+                const response = await Auth.apiFetch(`/admin/users/${currentResetUserId}/password`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ password })
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    closePasswordModal();
+                    alert('密码重置成功');
+                } else {
+                    showError(result.message || '重置失败');
+                }
+            } catch (error) {
+                console.error('重置密码失败:', error);
+                showError('重置失败');
+            }
+        }
+    </script>
+</body>
+</html>

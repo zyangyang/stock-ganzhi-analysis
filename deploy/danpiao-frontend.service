@@ -1,0 +1,14 @@
+[Unit]
+# 已废弃：前后端已合并到 danpiao-api.service（单端口）
+# 保留此文件仅为兼容已安装该 unit 的旧部署，使其不再 restart-loop。
+# 建议: sudo systemctl stop danpiao-frontend && sudo systemctl disable danpiao-frontend
+Description=Danpiao Prediction Frontend Service (deprecated, no-op)
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/true
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

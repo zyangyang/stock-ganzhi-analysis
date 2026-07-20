@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex,nofollow">
+    <title>AI必胜</title>
+    <script>(function(){if(!localStorage.getItem('danpiao_auth_token')){window.location.href='/login';}})();</script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 min-h-screen font-sans text-gray-800">
+    <nav class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><i class="fa fa-line-chart mr-2"></i>AI必胜</h1>
+            <div class="flex items-center">
+                <div id="admin-link-container"></div>
+                <div id="logout-container"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-12 max-w-4xl">
+        <div class="bg-white rounded-xl p-8 shadow-lg">
+            <h2 class="text-3xl font-bold mb-6 text-gray-800">欢迎使用AI必胜</h2>
+            <p class="text-gray-600 mb-4">本系统为A股历史行情数据统计工具，仅基于公开历史行情数据，统计股票在特定日期、时段的历史涨跌频次占比，不提供任何未来走势预测、投资建议或买卖指导。</p>
+
+            <div class="mb-8 p-4 rounded-lg border" style="background-color: #fff2f2; border-color: #fecaca;">
+                <h4 class="font-bold mb-3" style="color: #d93025;">
+                    <i class="fa fa-exclamation-triangle mr-2"></i>【重要风险提示与免责声明】
+                </h4>
+                <ul class="text-sm text-gray-700 space-y-2 leading-relaxed">
+                    <li><strong>1.</strong> 本网站所有内容均由AI工具整理公开历史行情数据，仅作交流学习、数据复盘使用，<strong class="text-red-600">绝不构成任何股票投资建议、选股推荐、交易指导或行情预测</strong>。</li>
+                    <li><strong>2.</strong> 文中展示的涨跌占比、频次统计均为过往历史数据，历史行情无法代表未来市场走势，无任何涨跌预判参考意义。</li>
+                    <li><strong>3.</strong> 股市投资风险极大，请勿依据本网站内容进行任何证券交易操作；所有因自主交易产生的盈亏，均由操作者本人自行承担，本网站不承担任何相关责任。</li>
+                    <li><strong>4.</strong> 本网站未取得证券投资咨询从业资质，不开展荐股、理财指导、行情解读等经营性业务，仅做公开数据素材分享。</li>
+                    <li><strong>5.</strong> 相关内容为AI自动汇总生成，未经专业金融人员审核校对，数据难免存在偏差与疏漏，仅适合休闲阅览，无任何实际投资实操价值。</li>
+                </ul>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 max-w-md mx-auto">
+                <a href="/danpiao" class="block p-6 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-lg hover:shadow-xl transition-shadow">
+                    <div class="flex items-center mb-3">
+                        <i class="fa fa-ticket text-3xl mr-3"></i>
+                        <h3 class="text-xl font-bold">单票历史统计</h3>
+                    </div>
+                    <p class="text-sm opacity-90">选择股票和日期范围，查看多维度历史涨跌频次统计</p>
+                </a>
+            </div>
+
+            <div class="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <h4 class="font-bold text-blue-800 mb-2"><i class="fa fa-info-circle mr-2"></i>系统说明</h4>
+                <ul class="text-sm text-blue-700 space-y-1">
+                    <li>· 基于公开历史行情数据，统计股票在不同周期的历史涨跌频次占比</li>
+                    <li>· 支持多维度历史数据复盘与Excel导出</li>
+                    <li>· 所有内容仅为历史数据统计与学术研究用途，<strong class="text-red-600">不构成任何投资建议</strong></li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-6 text-gray-500 text-sm">
+        <p>内部私有系统｜仅授权账号可访问｜<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-gray-700">冀ICP备2026024014号-1</a>｜<a href="https://beian.mps.gov.cn/#/query/webSearch?code=13011002000692" rel="noreferrer" target="_blank" class="text-gray-500 hover:text-gray-700"><img src="/static/images/beian.png" alt="备案图标" class="inline-block w-4 h-4 mr-1 align-middle">冀公网安备13011002000692号</a>｜免责声明</p>
+    </footer>
+
+    <script src="/static/js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            const authResult = await Auth.handleAuthCheck();
+            if (!authResult) return;
+
+            Auth.createLogoutButton('logout-container');
+            if (authResult.isAdmin) {
+                Auth.createAdminLink('admin-link-container');
+            }
+        });
+    </script>
+</body>
+</html>
